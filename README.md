@@ -81,8 +81,8 @@ Electricity Consumption Logger/
 
 ### 1. Clone the repository
 ```bash
-git clone <your-github-repo-url>
-cd "Electricity Consumption Logger"
+git clone https://github.com/Ullas-007/Electricity-Consumption-Logger.git
+cd Electricity-Consumption-Logger
 ```
 
 ### 2. Create & activate a virtual environment
