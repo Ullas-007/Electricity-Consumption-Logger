@@ -158,13 +158,13 @@ def check_reading_sequence_rule(
     errors: list[str] = []
     if prev_row is not None and units < float(prev_row["units"]):
         errors.append(
-            f"Business rule violation: New reading ({units:,.2f} units) cannot be lower than "
+            f"New reading ({units:,.2f} units) cannot be lower than "
             f"the previous reading ({float(prev_row['units']):,.2f} units) for meter "
             f"{meter_no} on {prev_row['reading_date']} (Record #{prev_row['id']})."
         )
     if next_row is not None and units > float(next_row["units"]):
         errors.append(
-            f"Business rule violation: Reading ({units:,.2f} units) on {reading_date} cannot be "
+            f"Reading ({units:,.2f} units) on {reading_date} cannot be "
             f"higher than the subsequent reading ({float(next_row['units']):,.2f} units) for meter "
             f"{meter_no} on {next_row['reading_date']} (Record #{next_row['id']})."
         )

@@ -330,55 +330,53 @@ def render_dashboard(client: ElectricityAPIClient) -> None:
     meter_breakdown = summary.get("meter_breakdown", [])
     if meter_breakdown:
         meter_df = pd.DataFrame(meter_breakdown)
-        meter_bar_col, meter_tbl_col = st.columns([1.15, 1.35])
-        with meter_bar_col:
-            m_chart = (
-                alt.Chart(meter_df)
-                .mark_bar(color="#0F766E", cornerRadiusEnd=4)
-                .encode(
-                    y=alt.Y("meter_no:N", sort="-x", title="Meter No"),
-                    x=alt.X("total_consumption:Q", title="Total Consumption (kWh)"),
-                    tooltip=[
-                        alt.Tooltip("meter_no:N", title="Meter No"),
-                        alt.Tooltip("owner:N", title="Owner"),
-                        alt.Tooltip("total_consumption:Q", title="Total kWh", format=",.2f"),
-                        alt.Tooltip("latest_units:Q", title="Latest Reading", format=",.2f"),
-                    ],
-                )
-                .properties(height=max(220, len(meter_df) * 42))
+        m_chart = (
+            alt.Chart(meter_df)
+            .mark_bar(color="#0F766E", cornerRadiusEnd=4)
+            .encode(
+                y=alt.Y("meter_no:N", sort="-x", title="Meter No"),
+                x=alt.X("total_consumption:Q", title="Total Consumption (kWh)"),
+                tooltip=[
+                    alt.Tooltip("meter_no:N", title="Meter No"),
+                    alt.Tooltip("owner:N", title="Owner"),
+                    alt.Tooltip("total_consumption:Q", title="Total kWh", format=",.2f"),
+                    alt.Tooltip("latest_units:Q", title="Latest Reading", format=",.2f"),
+                ],
             )
-            st.altair_chart(m_chart, width="stretch")
-        with meter_tbl_col:
-            display_df = meter_df[
-                [
-                    "meter_no",
-                    "owner",
-                    "latest_date",
-                    "latest_units",
-                    "total_consumption",
-                    "recorded_count",
-                    "billed_count",
-                ]
-            ].rename(
-                columns={
-                    "meter_no": "Meter No",
-                    "owner": "Owner",
-                    "latest_date": "Latest Date",
-                    "latest_units": "Latest Units",
-                    "total_consumption": "Total Usage (kWh)",
-                    "recorded_count": "Recorded",
-                    "billed_count": "Billed",
-                }
-            )
-            st.dataframe(
-                display_df,
-                hide_index=True,
-                width="stretch",
-                column_config={
-                    "Latest Units": st.column_config.NumberColumn(format="%.2f"),
-                    "Total Usage (kWh)": st.column_config.NumberColumn(format="%.2f"),
-                },
-            )
+            .properties(height=max(210, len(meter_df) * 40))
+        )
+        st.altair_chart(m_chart, width="stretch")
+
+        display_df = meter_df[
+            [
+                "meter_no",
+                "owner",
+                "latest_date",
+                "latest_units",
+                "total_consumption",
+                "recorded_count",
+                "billed_count",
+            ]
+        ].rename(
+            columns={
+                "meter_no": "Meter No",
+                "owner": "Owner",
+                "latest_date": "Latest Date",
+                "latest_units": "Latest Units",
+                "total_consumption": "Total Usage (kWh)",
+                "recorded_count": "Recorded",
+                "billed_count": "Billed",
+            }
+        )
+        st.dataframe(
+            display_df,
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Latest Units": st.column_config.NumberColumn(format="%.2f"),
+                "Total Usage (kWh)": st.column_config.NumberColumn(format="%.2f"),
+            },
+        )
 
 
 def render_readings_table(client: ElectricityAPIClient) -> None:
@@ -388,26 +386,28 @@ def render_readings_table(client: ElectricityAPIClient) -> None:
     )
 
     with st.expander("Search & Filter Options", expanded=True):
-        r1c1, r1c2, r1c3, r1c4 = st.columns([1.6, 1, 1, 0.9])
+        r1c1, r1c2, r1c3 = st.columns([1.6, 1, 1])
         with r1c1:
             q = st.text_input("Global Search", placeholder="Search meter, owner, date, units, status...")
         with r1c2:
             meter_filter = st.text_input("Meter No", placeholder="e.g., MTR-1001")
         with r1c3:
-            owner_filter = st.text_input("Owner", placeholder="e.g., Sharma")
-        with r1c4:
-            status_filter = st.selectbox("Status", ["All", "Recorded", "Billed"])
+            owner_filter = st.text_input("Owner", placeholder="e.g., Library")
 
-        r2c1, r2c2, r2c3, r2c4, r2c5, r2c6 = st.columns([1, 1, 0.85, 0.85, 1, 0.8])
+        r2c1, r2c2, r2c3 = st.columns(3)
         with r2c1:
-            date_from = st.date_input("Date From", value=None, format="YYYY-MM-DD")
+            status_filter = st.selectbox("Status", ["All", "Recorded", "Billed"])
         with r2c2:
-            date_to = st.date_input("Date To", value=None, format="YYYY-MM-DD")
+            date_from = st.date_input("Date From", value=None, format="YYYY-MM-DD")
         with r2c3:
-            min_units = st.text_input("Min Units", placeholder="0")
-        with r2c4:
-            max_units = st.text_input("Max Units", placeholder="e.g., 5000")
-        with r2c5:
+            date_to = st.date_input("Date To", value=None, format="YYYY-MM-DD")
+
+        r3c1, r3c2, r3c3, r3c4 = st.columns(4)
+        with r3c1:
+            min_units = st.text_input("Min Units", placeholder="e.g., 0")
+        with r3c2:
+            max_units = st.text_input("Max Units", placeholder="e.g., 25000")
+        with r3c3:
             sort_by = st.selectbox(
                 "Sort By",
                 ["reading_date", "meter_no", "owner", "units", "consumption_delta", "status", "id"],
@@ -421,7 +421,7 @@ def render_readings_table(client: ElectricityAPIClient) -> None:
                     "id": "Record ID",
                 }[x],
             )
-        with r2c6:
+        with r3c4:
             sort_order = st.selectbox("Order", ["desc", "asc"], format_func=lambda x: "Newest / High" if x == "desc" else "Oldest / Low")
 
     params: dict[str, Any] = {
